@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>獨立研究卡牌活動器</title>
+  <meta name="description" content="給教師設定、儲存與進行獨立研究卡牌抽卡活動的單頁工具。">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">教師活動工具</p>
+      <h1>獨立研究卡牌活動器</h1>
+    </div>
+    <div class="header-actions">
+      <button class="icon-button" type="button" id="saveJsonButton" title="匯出設定 JSON" aria-label="匯出設定 JSON">保存</button>
+      <label class="icon-button" title="載入設定 JSON" aria-label="載入設定 JSON">
+        載入
+        <input class="sr-only" id="loadJsonInput" type="file" accept="application/json,.json">
+      </label>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="workspace" aria-label="活動設定">
+      <div class="workspace-head">
+        <div>
+          <p class="eyebrow">Step 1</p>
+          <h2>設定卡牌群集</h2>
+        </div>
+        <button class="text-button" type="button" id="useSampleButton">快速建立示範牌組</button>
+      </div>
+
+      <div class="field-grid">
+        <label class="field span-2">
+          <span>卡牌群集名稱</span>
+          <input id="clusterName" type="text" placeholder="例：三年級獨立研究暖身">
+        </label>
+        <fieldset class="field span-2 mode-field">
+          <legend>出牌方式</legend>
+          <label><input type="radio" name="drawMode" value="ordered" checked> 按順序出現</label>
+          <label><input type="radio" name="drawMode" value="random-repeat"> 隨機出現，可重複</label>
+          <label><input type="radio" name="drawMode" value="random-once"> 隨機出現，不重複</label>
+        </fieldset>
+      </div>
+
+      <div class="stage-tabs" id="stageTabs" role="tablist" aria-label="研究階段"></div>
+
+      <div class="stage-editor">
+        <div class="stage-toolbar">
+          <div>
+            <p class="eyebrow" id="activeStageLabel">階段</p>
+            <h3 id="activeStageTitle">選擇問題</h3>
+          </div>
+          <div class="toolbar-actions">
+            <button class="text-button" type="button" id="selectAllStage">全選本階段</button>
+            <button class="text-button" type="button" id="clearStage">清空本階段</button>
+          </div>
+        </div>
+
+        <div class="question-list" id="questionList" aria-live="polite"></div>
+
+        <section class="custom-panel" aria-label="自訂問題">
+          <div class="custom-panel-head">
+            <div>
+              <p class="eyebrow">每階段最多五張</p>
+              <h3>自訂問題卡</h3>
+            </div>
+            <button class="text-button" type="button" id="addCustomQuestion">新增自訂題</button>
+          </div>
+          <div class="custom-list" id="customList"></div>
+        </section>
+      </div>
+    </section>
+
+    <aside class="side-panel" aria-label="活動摘要">
+      <section>
+        <p class="eyebrow">Step 2</p>
+        <h2>活動摘要</h2>
+        <dl class="summary-list">
+          <div>
+            <dt>群集</dt>
+            <dd id="summaryName">尚未命名</dd>
+          </div>
+          <div>
+            <dt>階段</dt>
+            <dd id="summaryStages">0 個</dd>
+          </div>
+          <div>
+            <dt>總卡數</dt>
+            <dd id="summaryCards">0 張</dd>
+          </div>
+          <div>
+            <dt>模式</dt>
+            <dd id="summaryMode">按順序出現</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="stage-summary" id="stageSummary"></section>
+
+      <section class="order-panel">
+        <div>
+          <p class="eyebrow">Step 2.5</p>
+          <h2>出題順序</h2>
+        </div>
+        <div class="order-list" id="orderList"></div>
+      </section>
+
+      <button class="primary-button" type="button" id="startActivityButton">開始抽卡活動</button>
+    </aside>
+
+    <section class="activity-view" id="activityView" hidden aria-label="抽卡活動頁面">
+      <div class="activity-topbar">
+        <button class="text-button" type="button" id="backToSetupButton">回到設定</button>
+        <div>
+          <p class="eyebrow" id="activityModeLabel">活動中</p>
+          <h2 id="activityTitle">獨立研究卡牌</h2>
+        </div>
+        <button class="text-button danger" type="button" id="resetRunButton">重置進度</button>
+      </div>
+
+      <div class="activity-layout">
+        <div class="draw-area">
+          <div class="deck-stack" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <article class="big-card" id="bigCard">
+            <div class="card-face card-back">
+              <span>獨立研究</span>
+              <strong>抽一張問題卡</strong>
+            </div>
+          </article>
+          <button class="draw-button" type="button" id="drawButton">抽卡</button>
+        </div>
+
+        <div class="run-panel">
+          <div class="run-meta">
+            <span id="runProgress">0 / 0</span>
+            <span id="runStage">尚未開始</span>
+          </div>
+          <div class="current-question" id="currentQuestion">
+            <p>完成設定後按下抽卡，畫面會顯示大卡牌與提問內容。</p>
+          </div>
+          <div class="history-panel">
+            <h3>已出現卡牌</h3>
+            <ol id="historyList"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <template id="customQuestionTemplate">
+    <div class="custom-row">
+      <input type="text" placeholder="輸入自訂問題">
+      <button type="button" aria-label="刪除自訂問題">刪除</button>
+    </div>
+  </template>
+
+  <script src="./assets/cards-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
